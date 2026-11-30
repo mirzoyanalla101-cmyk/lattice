@@ -18,12 +18,13 @@ var __export = (target, all) => {
 async function defaultDriver() {
   const { default: pg } = await import("pg");
   pg.types.setTypeParser(20, (v) => Number(v));
+  const url = process.env.LATTICE_DATABASE_DATABASE_URL || process.env.DATABASE_URL;
   const pool = new pg.Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: url,
     max: Number(process.env.PG_POOL_MAX || 3),
     idleTimeoutMillis: 1e4,
     connectionTimeoutMillis: 5e3,
-    ssl: process.env.DATABASE_URL?.includes("localhost") ? false : { rejectUnauthorized: true }
+    ssl: url?.includes("localhost") ? false : { rejectUnauthorized: true }
   });
   return {
     query: (text2, params) => pool.query(text2, params),
