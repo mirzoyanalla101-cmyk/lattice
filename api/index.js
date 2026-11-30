@@ -14,7 +14,7 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// ../api/src/db/pool.js
+// src/db/pool.js
 async function defaultDriver() {
   const { default: pg } = await import("pg");
   pg.types.setTypeParser(20, (v) => Number(v));
@@ -59,15 +59,15 @@ async function tx(fn) {
 }
 var driver;
 var init_pool = __esm({
-  "../api/src/db/pool.js"() {
+  "src/db/pool.js"() {
     driver = null;
   }
 });
 
-// ../api/src/lib/errors.js
+// src/lib/errors.js
 var HttpError, badRequest, forbidden, notFound, conflict, unauthorized;
 var init_errors = __esm({
-  "../api/src/lib/errors.js"() {
+  "src/lib/errors.js"() {
     HttpError = class extends Error {
       constructor(status3, code, message, details) {
         super(message);
@@ -84,7 +84,7 @@ var init_errors = __esm({
   }
 });
 
-// ../api/src/repos/tablesRepo.js
+// src/repos/tablesRepo.js
 async function getTable(id) {
   const { rows } = await query(
     "SELECT id, workspace_id, name, primary_column_id FROM tables WHERE id = $1 AND archived_at IS NULL",
@@ -157,13 +157,13 @@ async function softDeleteColumn(id, db = { query }) {
 }
 var COLS;
 var init_tablesRepo = __esm({
-  "../api/src/repos/tablesRepo.js"() {
+  "src/repos/tablesRepo.js"() {
     init_pool();
     COLS = `id, table_id, name, type, options, formula, width, position, frozen, read_only, version`;
   }
 });
 
-// ../api/src/repos/accessRepo.js
+// src/repos/accessRepo.js
 async function membership(workspaceId, userId) {
   const { rows } = await query(
     `SELECT m.role, coalesce(array_agg(g.id) FILTER (WHERE g.id IS NOT NULL), '{}') AS groups
@@ -219,12 +219,12 @@ async function workspaceGroups(workspaceId) {
   return rows;
 }
 var init_accessRepo = __esm({
-  "../api/src/repos/accessRepo.js"() {
+  "src/repos/accessRepo.js"() {
     init_pool();
   }
 });
 
-// ../api/src/services/accessService.js
+// src/services/accessService.js
 function principalsFor(userId, role, groups3) {
   if (role === "owner") return [];
   return [`user:${userId}`, `role:${role}`, ...groups3.map((g) => `group:${g}`)];
@@ -296,7 +296,7 @@ async function forWorkspace(user, workspaceId) {
 }
 var RANK, min, ROLE_ACCESS;
 var init_accessService = __esm({
-  "../api/src/services/accessService.js"() {
+  "src/services/accessService.js"() {
     init_tablesRepo();
     init_accessRepo();
     init_errors();
@@ -1380,15 +1380,15 @@ function binary(op, a, b) {
   }
 }
 function call(n, ctx, ev) {
-  const f = FUNCTIONS[n.name];
-  if (!f) return new FormulaError(ERR.NAME, `There is no function called ${n.name}`);
-  if (n.args.length < f.min || n.args.length > f.max) {
-    return new FormulaError(ERR.VALUE, `${n.name} expects ${arity(f)} - see ${f.sig}`);
+  const f2 = FUNCTIONS[n.name];
+  if (!f2) return new FormulaError(ERR.NAME, `There is no function called ${n.name}`);
+  if (n.args.length < f2.min || n.args.length > f2.max) {
+    return new FormulaError(ERR.VALUE, `${n.name} expects ${arity(f2)} - see ${f2.sig}`);
   }
-  if (f.lazy) return f.fn(n.args, ev, ctx);
+  if (f2.lazy) return f2.fn(n.args, ev, ctx);
   const vals = n.args.map(ev);
-  if (f.raw) return f.fn(vals, ctx);
-  const types = f.types || [];
+  if (f2.raw) return f2.fn(vals, ctx);
+  const types = f2.types || [];
   const out = [];
   for (let i = 0; i < vals.length; i++) {
     const t2 = types[i] || types[types.length - 1];
@@ -1402,12 +1402,12 @@ function call(n, ctx, ev) {
       out.push(conv);
     }
   }
-  return f.fn(out, ctx);
+  return f2.fn(out, ctx);
 }
-function arity(f) {
-  if (f.min === f.max) return `${f.min} argument${f.min === 1 ? "" : "s"}`;
-  if (f.max >= 255) return `at least ${f.min} argument${f.min === 1 ? "" : "s"}`;
-  return `${f.min} to ${f.max} arguments`;
+function arity(f2) {
+  if (f2.min === f2.max) return `${f2.min} argument${f2.min === 1 ? "" : "s"}`;
+  if (f2.max >= 255) return `at least ${f2.min} argument${f2.min === 1 ? "" : "s"}`;
+  return `${f2.min} to ${f2.max} arguments`;
 }
 var StepLimit, COERCE;
 var init_evaluator = __esm({
@@ -1449,15 +1449,15 @@ function toStorage(src, schema, tableId) {
     }
     const columns = linkCtx || table.columns;
     const already = t2.type === "ref" && t2.value.startsWith("#");
-    const col = already ? columns.find((c) => c.id === t2.value.slice(1)) : byName(columns, t2.value);
+    const col3 = already ? columns.find((c) => c.id === t2.value.slice(1)) : byName(columns, t2.value);
     out += src.slice(last, t2.pos);
-    if (col) out += `{#${col.id}}`;
+    if (col3) out += `{#${col3.id}}`;
     else {
       unknown.push(t2.value);
       out += src.slice(t2.pos, t2.end);
     }
     last = t2.end;
-    linkCtx = toks[i + 1].type === "dot" && !linkCtx ? linkedColumns(schema, table, col) : null;
+    linkCtx = toks[i + 1].type === "dot" && !linkCtx ? linkedColumns(schema, table, col3) : null;
   }
   out += src.slice(last);
   return { text: out, unknown };
@@ -1472,12 +1472,12 @@ var init_references = __esm({
 });
 
 // ../../packages/shared/src/formula/graph.js
-function formulaDeps(schema, tableId, col) {
+function formulaDeps(schema, tableId, col3) {
   const deps = /* @__PURE__ */ new Set();
-  if (!col.formula) return deps;
+  if (!col3.formula) return deps;
   let refs;
   try {
-    refs = collectRefs(parse(col.formula));
+    refs = collectRefs(parse(col3.formula));
   } catch {
     return deps;
   }
@@ -1563,8 +1563,8 @@ function findCycle(deps, within) {
 }
 function checkCycle(schema, tableId, colId, formula) {
   const next = structuredClone(schema);
-  const col = next.tables[tableId].columns.find((c) => c.id === colId);
-  col.formula = formula;
+  const col3 = next.tables[tableId].columns.find((c) => c.id === colId);
+  col3.formula = formula;
   try {
     buildGraph(next);
     return null;
@@ -1618,9 +1618,9 @@ function compile(formula) {
   }
   return hit;
 }
-function readCell(col, raw) {
+function readCell(col3, raw) {
   if (raw === void 0 || raw === null) return null;
-  switch (col.type) {
+  switch (col3.type) {
     case "formula":
       return decodeValue(raw);
     case "date":
@@ -1644,10 +1644,10 @@ function createEngine(schema, { today: today4 } = {}) {
     const order2 = affected(graph, changedKeys).filter((k) => colIndex.get(k).table === tableId);
     const changes3 = {};
     for (const k of order2) {
-      const { col } = colIndex.get(k);
-      const v = evalCell(tableId, col, data, getLinked);
-      data[col.id] = encodeValue(v);
-      changes3[col.id] = data[col.id];
+      const { col: col3 } = colIndex.get(k);
+      const v = evalCell(tableId, col3, data, getLinked);
+      data[col3.id] = encodeValue(v);
+      changes3[col3.id] = data[col3.id];
     }
     return changes3;
   }
@@ -1659,9 +1659,9 @@ function createEngine(schema, { today: today4 } = {}) {
     }
     return data;
   }
-  function evalCell(tableId, col, data, getLinked) {
+  function evalCell(tableId, col3, data, getLinked) {
     evaluated++;
-    const c = compile(col.formula || "");
+    const c = compile(col3.formula || "");
     if (c.error) return c.error;
     const ctx = {
       today: todayValue,
@@ -1740,81 +1740,81 @@ var init_formula = __esm({
   }
 });
 
-// ../api/src/repos/sqlExpr.js
-function valueExpr(col, k) {
-  const rt = col.type === "formula" ? col.options?.resultType || "text" : col.type;
+// src/repos/sqlExpr.js
+function valueExpr(col3, k) {
+  const rt = col3.type === "formula" ? col3.options?.resultType || "text" : col3.type;
   switch (rt) {
     case "number":
       return `(CASE WHEN jsonb_typeof(r.data->${k}) = 'number' THEN (r.data->>${k})::numeric END)`;
     case "date":
-      return col.type === "formula" ? `(r.data->${k}->>'d')` : `(r.data->>${k})`;
+      return col3.type === "formula" ? `(r.data->${k}->>'d')` : `(r.data->>${k})`;
     case "checkbox":
       return `(r.data->${k} = 'true'::jsonb)`;
     default:
       return `(CASE WHEN jsonb_typeof(r.data->${k}) = 'string' THEN r.data->>${k} END)`;
   }
 }
-function filterSQL(col, f, p) {
-  const k = p.add(col.id);
-  const v = valueExpr(col, k);
-  const t2 = filterType(col);
-  if (f.op === "empty") return EMPTY(k);
-  if (f.op === "not_empty") return `NOT ${EMPTY(k)}`;
+function filterSQL(col3, f2, p) {
+  const k = p.add(col3.id);
+  const v = valueExpr(col3, k);
+  const t2 = filterType(col3);
+  if (f2.op === "empty") return EMPTY(k);
+  if (f2.op === "not_empty") return `NOT ${EMPTY(k)}`;
   switch (t2) {
     case "number":
-      return `${v} ${CMP[f.op]} ${p.add(Number(f.value))}::numeric`;
+      return `${v} ${CMP[f2.op]} ${p.add(Number(f2.value))}::numeric`;
     case "date":
-      return f.op === "is" ? `${v} = ${p.add(String(f.value))}` : `${v} ${CMP[f.op]} ${p.add(String(f.value))}`;
+      return f2.op === "is" ? `${v} = ${p.add(String(f2.value))}` : `${v} ${CMP[f2.op]} ${p.add(String(f2.value))}`;
     case "checkbox":
-      return f.value ? `${v}` : `NOT COALESCE(${v}, false)`;
+      return f2.value ? `${v}` : `NOT COALESCE(${v}, false)`;
     case "link":
-      return `r.data->${k} @> ${p.add(JSON.stringify([Number(f.value)]))}::jsonb`;
+      return `r.data->${k} @> ${p.add(JSON.stringify([Number(f2.value)]))}::jsonb`;
     case "select":
-      if (f.op === "any_of") return `${v} = ANY(${p.add(f.value.map(String))}::text[])`;
-      return f.op === "is" ? `${v} = ${p.add(String(f.value))}` : `${v} IS DISTINCT FROM ${p.add(String(f.value))}`;
+      if (f2.op === "any_of") return `${v} = ANY(${p.add(f2.value.map(String))}::text[])`;
+      return f2.op === "is" ? `${v} = ${p.add(String(f2.value))}` : `${v} IS DISTINCT FROM ${p.add(String(f2.value))}`;
     default: {
-      const val = String(f.value);
-      if (f.op === "is") return `lower(${v}) = lower(${p.add(val)})`;
-      if (f.op === "is_not") return `lower(${v}) IS DISTINCT FROM lower(${p.add(val)})`;
+      const val = String(f2.value);
+      if (f2.op === "is") return `lower(${v}) = lower(${p.add(val)})`;
+      if (f2.op === "is_not") return `lower(${v}) IS DISTINCT FROM lower(${p.add(val)})`;
       const like = val.replace(/[\\%_]/g, (m) => `\\${m}`);
-      if (f.op === "starts") return `${v} ILIKE ${p.add(`${like}%`)}`;
+      if (f2.op === "starts") return `${v} ILIKE ${p.add(`${like}%`)}`;
       const e = `${v} ILIKE ${p.add(`%${like}%`)}`;
-      return f.op === "contains" ? e : `NOT COALESCE(${e}, false)`;
+      return f2.op === "contains" ? e : `NOT COALESCE(${e}, false)`;
     }
   }
 }
-function sortSQL(col, s, p) {
-  const k = p.add(col.id);
+function sortSQL(col3, s, p) {
+  const k = p.add(col3.id);
   const dir = s.dir === "desc" ? "DESC" : "ASC";
   const nulls = s.dir === "desc" ? "NULLS LAST" : "NULLS LAST";
-  if (col.type === "select") {
-    return `array_position(${p.add(col.options?.choices || [])}::text[], r.data->>${k}) ${dir} ${nulls}`;
+  if (col3.type === "select") {
+    return `array_position(${p.add(col3.options?.choices || [])}::text[], r.data->>${k}) ${dir} ${nulls}`;
   }
-  const t2 = filterType(col);
-  if (t2 === "text") return `lower(${valueExpr(col, k)}) COLLATE "C" ${dir} ${nulls}`;
-  return `${valueExpr(col, k)} ${dir} ${nulls}`;
+  const t2 = filterType(col3);
+  if (t2 === "text") return `lower(${valueExpr(col3, k)}) COLLATE "C" ${dir} ${nulls}`;
+  return `${valueExpr(col3, k)} ${dir} ${nulls}`;
 }
-function groupSQL(col, p) {
-  const k = p.add(col.id);
-  const t2 = filterType(col);
+function groupSQL(col3, p) {
+  const k = p.add(col3.id);
+  const t2 = filterType(col3);
   if (t2 === "select") {
     const key3 = `(r.data->>${k})`;
-    return { key: key3, order: [`array_position(${p.add(col.options?.choices || [])}::text[], ${key3}) NULLS LAST`, `${key3} COLLATE "C" NULLS LAST`] };
+    return { key: key3, order: [`array_position(${p.add(col3.options?.choices || [])}::text[], ${key3}) NULLS LAST`, `${key3} COLLATE "C" NULLS LAST`] };
   }
   if (t2 === "checkbox") {
-    const key3 = `COALESCE(${valueExpr(col, k)}, false)`;
+    const key3 = `COALESCE(${valueExpr(col3, k)}, false)`;
     return { key: key3, order: [`${key3} DESC`] };
   }
   if (t2 === "date") {
-    const key3 = `substr(${valueExpr(col, k)}, 1, 7)`;
+    const key3 = `substr(${valueExpr(col3, k)}, 1, 7)`;
     return { key: key3, order: [`${key3} NULLS LAST`] };
   }
-  const key2 = `lower(${valueExpr(col, k)})`;
+  const key2 = `lower(${valueExpr(col3, k)})`;
   return { key: key2, order: [`${key2} COLLATE "C" NULLS LAST`] };
 }
 var Params, EMPTY, OPERATORS, filterType, CMP, GROUPABLE;
 var init_sqlExpr = __esm({
-  "../api/src/repos/sqlExpr.js"() {
+  "src/repos/sqlExpr.js"() {
     Params = class {
       constructor(start = []) {
         this.list = [...start];
@@ -1833,13 +1833,13 @@ var init_sqlExpr = __esm({
       select: ["is", "is_not", "any_of", "empty", "not_empty"],
       link: ["has", "empty", "not_empty"]
     };
-    filterType = (col) => col.type === "formula" ? ["number", "date"].includes(col.options?.resultType) ? col.options.resultType : "text" : col.type;
+    filterType = (col3) => col3.type === "formula" ? ["number", "date"].includes(col3.options?.resultType) ? col3.options.resultType : "text" : col3.type;
     CMP = { eq: "=", ne: "<>", lt: "<", le: "<=", gt: ">", ge: ">=", before: "<", after: ">", on_or_before: "<=", on_or_after: ">=" };
     GROUPABLE = /* @__PURE__ */ new Set(["text", "select", "checkbox", "date"]);
   }
 });
 
-// ../api/src/repos/rowQuery.js
+// src/repos/rowQuery.js
 function buildRowWindow(input, colById) {
   const p = new Params();
   const t2 = p.add(input.tableId);
@@ -1847,7 +1847,7 @@ function buildRowWindow(input, colById) {
   const principals = p.add(input.principals || []);
   const strict = p.add(!!input.strict);
   const where = [`r.table_id = ${t2}`, "r.deleted_at IS NULL"];
-  for (const f of input.filters || []) where.push(filterSQL(colById.get(f.col), f, p));
+  for (const f2 of input.filters || []) where.push(filterSQL(colById.get(f2.col), f2, p));
   const order2 = input.groupBy ? groupSQL(colById.get(input.groupBy), p).order : [];
   order2.push(...(input.sorts || []).map((s) => sortSQL(colById.get(s.col), s, p)));
   order2.push("r.position", "r.id");
@@ -1924,7 +1924,7 @@ function buildLocate(input, colById, rowId) {
   const p = new Params();
   const t2 = p.add(input.tableId);
   const where = [`r.table_id = ${t2}`, "r.deleted_at IS NULL"];
-  for (const f of input.filters || []) where.push(filterSQL(colById.get(f.col), f, p));
+  for (const f2 of input.filters || []) where.push(filterSQL(colById.get(f2.col), f2, p));
   const order2 = input.groupBy ? groupSQL(colById.get(input.groupBy), p).order : [];
   order2.push(...(input.sorts || []).map((s) => sortSQL(colById.get(s.col), s, p)));
   order2.push("r.position", "r.id");
@@ -1938,12 +1938,12 @@ function buildLocate(input, colById, rowId) {
   };
 }
 var init_rowQuery = __esm({
-  "../api/src/repos/rowQuery.js"() {
+  "src/repos/rowQuery.js"() {
     init_sqlExpr();
   }
 });
 
-// ../api/src/repos/rowsRepo.js
+// src/repos/rowsRepo.js
 async function window(input, colById) {
   const { text: text2, params } = buildRowWindow(input, colById);
   const { rows } = await query(text2, params);
@@ -2060,19 +2060,19 @@ async function locate(input, colById, rowId) {
   return rows[0] ? rows[0].n : null;
 }
 var init_rowsRepo = __esm({
-  "../api/src/repos/rowsRepo.js"() {
+  "src/repos/rowsRepo.js"() {
     init_pool();
     init_rowQuery();
   }
 });
 
-// ../api/src/services/recalcService.js
+// src/services/recalcService.js
 async function linkedLoader(db, schema, tableId, rows) {
   const linkCols = schema.tables[tableId].columns.filter((c) => c.type === "link");
   const ids = /* @__PURE__ */ new Set();
   for (const r of rows) for (const lc of linkCols) for (const id of r.data[lc.id] || []) ids.add(id);
   const data = new Map((await rowsData(db, [...ids])).map((r) => [r.id, r.data]));
-  return (_t, list6, col) => list6.map((id) => data.has(id) ? data.get(id)[col] ?? null : null).filter((_, i) => data.has(list6[i]));
+  return (_t, list6, col3) => list6.map((id) => data.has(id) ? data.get(id)[col3] ?? null : null).filter((_, i) => data.has(list6[i]));
 }
 async function writeWithRecalc(db, schema, tableId, patches, { userId, batchId, today: today4 }) {
   const engine = createEngine(schema, { today: today4 });
@@ -2094,9 +2094,9 @@ async function writeWithRecalc(db, schema, tableId, patches, { userId, batchId, 
   for (const r of merged) {
     const patch = patches.get(r.id);
     Object.keys(patch).forEach((k) => changedCols.add(k));
-    const f = engine.recalcRow(tableId, r.data, Object.keys(patch), getLinked);
-    computed[r.id] = f;
-    out.push({ id: r.id, patch: { ...patch, ...f } });
+    const f2 = engine.recalcRow(tableId, r.data, Object.keys(patch), getLinked);
+    computed[r.id] = f2;
+    out.push({ id: r.id, patch: { ...patch, ...f2 } });
   }
   const res = out.length ? await batchWrite(db, tableId, out, userId, batchId, formulaIds(schema, tableId)) : { changed: 0, versions: [] };
   for (const lc of schema.tables[tableId].columns.filter((c) => c.type === "link" && changedCols.has(c.id))) {
@@ -2122,9 +2122,9 @@ async function propagate(db, engine, schema, tableId, childIds, changedCols, dep
     const keys = changedCols.map((c) => `${tableId}.${c}`);
     const outCols = /* @__PURE__ */ new Set();
     for (const p of parents) {
-      const f = engine.recalcRow(parentTable, p.data, keys, getLinked);
-      Object.keys(f).forEach((k) => outCols.add(k));
-      updates.push({ id: p.id, patch: f });
+      const f2 = engine.recalcRow(parentTable, p.data, keys, getLinked);
+      Object.keys(f2).forEach((k) => outCols.add(k));
+      updates.push({ id: p.id, patch: f2 });
     }
     await setFormulaValues(db, parentTable, updates);
     count += updates.length;
@@ -2149,7 +2149,7 @@ async function recalcColumns(db, schema, tableId, afterId, limit = 2e3, today4) 
 }
 var MAX_DEPTH, formulaIds;
 var init_recalcService = __esm({
-  "../api/src/services/recalcService.js"() {
+  "src/services/recalcService.js"() {
     init_formula();
     init_rowsRepo();
     MAX_DEPTH = 4;
@@ -2157,7 +2157,7 @@ var init_recalcService = __esm({
   }
 });
 
-// ../api/src/repos/recalcJobsRepo.js
+// src/repos/recalcJobsRepo.js
 async function enqueue(tableId, reason, db = { query }) {
   const { rows } = await db.query(
     `INSERT INTO recalc_jobs (table_id, reason) VALUES ($1, $2)
@@ -2196,12 +2196,12 @@ async function openTables() {
   return rows.map((r) => r.table_id);
 }
 var init_recalcJobsRepo = __esm({
-  "../api/src/repos/recalcJobsRepo.js"() {
+  "src/repos/recalcJobsRepo.js"() {
     init_pool();
   }
 });
 
-// ../api/src/services/recalcJob.js
+// src/services/recalcJob.js
 var recalcJob_exports = {};
 __export(recalcJob_exports, {
   drainAll: () => drainAll,
@@ -2259,7 +2259,7 @@ async function drainAll(budgetMs = 2e4) {
 }
 var BATCH, today3, enqueue2, status2;
 var init_recalcJob = __esm({
-  "../api/src/services/recalcJob.js"() {
+  "src/services/recalcJob.js"() {
     init_formula();
     init_tablesRepo();
     init_recalcJobsRepo();
@@ -2273,7 +2273,7 @@ var init_recalcJob = __esm({
   }
 });
 
-// ../api/src/lib/mailer.js
+// src/lib/mailer.js
 function defaultTransport() {
   if (process.env.MAIL_TRANSPORT === "resend") {
     return async (msg) => {
@@ -2295,12 +2295,12 @@ async function send(msg) {
 }
 var transport;
 var init_mailer = __esm({
-  "../api/src/lib/mailer.js"() {
+  "src/lib/mailer.js"() {
     transport = null;
   }
 });
 
-// ../api/src/services/notifyService.js
+// src/services/notifyService.js
 var notifyService_exports = {};
 __export(notifyService_exports, {
   drain: () => drain
@@ -2365,7 +2365,7 @@ Turn these emails off: ${appUrl}/settings`,
 }
 var MAX_ATTEMPTS, esc;
 var init_notifyService = __esm({
-  "../api/src/services/notifyService.js"() {
+  "src/services/notifyService.js"() {
     init_pool();
     init_mailer();
     init_accessService();
@@ -2374,21 +2374,26 @@ var init_notifyService = __esm({
   }
 });
 
-// ../api/src/app.js
+// src/app.js
 import express from "express";
 
-// ../api/src/routes/index.js
+// src/routes/index.js
 import { Router } from "express";
 
-// ../api/src/services/authService.js
+// src/services/authService.js
 init_pool();
 
-// ../api/src/lib/password.js
+// src/lib/password.js
 import { scrypt, randomBytes, timingSafeEqual } from "node:crypto";
 var N = 16384;
 var run = (pw, salt) => new Promise((res, rej) => {
   scrypt(pw, salt, 32, { N, r: 8, p: 1 }, (e, k) => e ? rej(e) : res(k));
 });
+async function hashPassword(pw) {
+  const salt = randomBytes(16);
+  const key2 = await run(pw, salt);
+  return `scrypt$${N}$${salt.toString("base64url")}$${key2.toString("base64url")}`;
+}
 async function verifyPassword(pw, stored) {
   const [alg, n, salt, key2] = String(stored).split("$");
   if (alg !== "scrypt" || Number(n) !== N || !salt || !key2) return false;
@@ -2397,7 +2402,7 @@ async function verifyPassword(pw, stored) {
   return want.length === got.length && timingSafeEqual(got, want);
 }
 
-// ../api/src/lib/ids.js
+// src/lib/ids.js
 import { randomBytes as randomBytes2, createHash } from "node:crypto";
 var B36 = "abcdefghijklmnopqrstuvwxyz0123456789";
 function newColumnId() {
@@ -2413,7 +2418,7 @@ function newToken() {
   return { token, hash: hashToken(token) };
 }
 
-// ../api/src/services/authService.js
+// src/services/authService.js
 init_errors();
 var SESSION_DAYS = 14;
 async function login(email, password) {
@@ -2444,7 +2449,7 @@ async function me(user) {
   return { user, workspaces: ws.rows };
 }
 
-// ../api/src/middleware/auth.js
+// src/middleware/auth.js
 init_accessService();
 init_errors();
 init_errors();
@@ -2471,7 +2476,7 @@ var withWorkspace = h(async (req, _res, next) => {
   next();
 });
 
-// ../api/src/services/rowsService.js
+// src/services/rowsService.js
 import { randomUUID } from "node:crypto";
 
 // ../../packages/shared/src/index.js
@@ -2567,9 +2572,9 @@ function parseText(raw) {
 init_values();
 init_coerce();
 var COLUMN_TYPES = ["text", "number", "date", "checkbox", "select", "link", "formula"];
-function parseInput(col, raw) {
-  const o = col.options || {};
-  switch (col.type) {
+function parseInput(col3, raw) {
+  const o = col3.options || {};
+  switch (col3.type) {
     case "number":
       return parseNumber(raw, o);
     case "date":
@@ -2585,7 +2590,7 @@ function parseInput(col, raw) {
     case "formula":
       return { ok: false, reason: "This column is calculated by a formula" };
     default:
-      return { ok: false, reason: `Unknown column type ${col.type}` };
+      return { ok: false, reason: `Unknown column type ${col3.type}` };
   }
 }
 var MINUS = "\u2212";
@@ -2607,11 +2612,11 @@ function formatDateDisplay(isoStr) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoStr || "");
   return m ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : String(isoStr ?? "");
 }
-function formatCell(col, raw, lookup) {
+function formatCell(col3, raw, lookup) {
   if (raw === null || raw === void 0) return "";
-  switch (col.type) {
+  switch (col3.type) {
     case "number":
-      return formatNumberDisplay(raw, col.options);
+      return formatNumberDisplay(raw, col3.options);
     case "date":
       return formatDateDisplay(raw);
     case "checkbox":
@@ -2622,7 +2627,7 @@ function formatCell(col, raw, lookup) {
       const v = decodeValue(raw);
       if (v instanceof FormulaError) return v.code;
       if (v instanceof LDate) return formatDateDisplay(v.toISO());
-      if (typeof v === "number") return formatNumberDisplay(v, col.options);
+      if (typeof v === "number") return formatNumberDisplay(v, col3.options);
       if (typeof v === "boolean") return v ? "TRUE" : "FALSE";
       return String(v);
     }
@@ -2630,23 +2635,23 @@ function formatCell(col, raw, lookup) {
       return String(raw);
   }
 }
-function clipboardText(col, raw, lookup) {
+function clipboardText(col3, raw, lookup) {
   if (raw === null || raw === void 0) return "";
-  if (col.type === "number") return String(raw);
-  if (col.type === "date") return String(raw);
-  if (col.type === "checkbox") return raw ? "TRUE" : "FALSE";
-  if (col.type === "formula") {
+  if (col3.type === "number") return String(raw);
+  if (col3.type === "date") return String(raw);
+  if (col3.type === "checkbox") return raw ? "TRUE" : "FALSE";
+  if (col3.type === "formula") {
     const v = decodeValue(raw);
     if (v instanceof LDate) return v.toISO();
     if (v instanceof FormulaError) return v.code;
     return typeof v === "boolean" ? v ? "TRUE" : "FALSE" : String(v ?? "");
   }
-  return formatCell(col, raw, lookup);
+  return formatCell(col3, raw, lookup);
 }
-function validateStored(col, v) {
+function validateStored(col3, v) {
   if (v === null) return { ok: true };
-  const o = col.options || {};
-  switch (col.type) {
+  const o = col3.options || {};
+  switch (col3.type) {
     case "number":
       return typeof v === "number" && Number.isFinite(v) ? { ok: true } : { ok: false, reason: "not a number" };
     case "date": {
@@ -2666,7 +2671,7 @@ function validateStored(col, v) {
   }
 }
 
-// ../api/src/services/rowsService.js
+// src/services/rowsService.js
 init_formula();
 init_rowsRepo();
 init_tablesRepo();
@@ -2676,7 +2681,7 @@ init_errors();
 init_accessService();
 init_recalcService();
 
-// ../api/src/services/rowsInsertService.js
+// src/services/rowsInsertService.js
 init_formula();
 init_rowsRepo();
 init_tablesRepo();
@@ -2694,8 +2699,8 @@ async function insertRows2(access, { count = 1, after = null, before = null, dat
   const datas = Array.from({ length: n }, (_, i) => {
     const d = {};
     for (const [k, v] of Object.entries(data[i] || {})) {
-      const col = writable.get(k);
-      if (col && validateStored(col, v).ok) {
+      const col3 = writable.get(k);
+      if (col3 && validateStored(col3, v).ok) {
         if (v !== null) d[k] = v;
       } else rejected.push({ index: i, col: k });
     }
@@ -2725,23 +2730,23 @@ async function insertRows2(access, { count = 1, after = null, before = null, dat
   });
 }
 
-// ../api/src/services/rowsService.js
+// src/services/rowsService.js
 var MAX_CELLS_PER_REQUEST = 5e3;
 var today2 = () => new LDate(Math.floor(Date.now() / 864e5));
 function validateQuery(access, q) {
   const visible = new Map(access.columns.map((c) => [c.id, c]));
   const colIds = q.columns && q.columns.length ? q.columns : access.columns.map((c) => c.id);
   for (const id of colIds) if (!visible.has(id)) throw badRequest("unknown_column", `Unknown column ${String(id).slice(0, 40)}`);
-  const filters = (q.filters || []).slice(0, 20).map((f) => {
-    const col = visible.get(f.col);
-    if (!col) throw badRequest("unknown_column", `Cannot filter by ${String(f.col).slice(0, 40)}`);
-    const ops = OPERATORS[filterType(col)] || [];
-    if (!ops.includes(f.op)) throw badRequest("bad_operator", `"${f.op}" is not a filter for ${col.name}`);
-    if (["eq", "ne", "lt", "le", "gt", "ge"].includes(f.op) && !Number.isFinite(Number(f.value))) {
-      throw badRequest("bad_value", `${col.name}: "${f.value}" is not a number`);
+  const filters = (q.filters || []).slice(0, 20).map((f2) => {
+    const col3 = visible.get(f2.col);
+    if (!col3) throw badRequest("unknown_column", `Cannot filter by ${String(f2.col).slice(0, 40)}`);
+    const ops = OPERATORS[filterType(col3)] || [];
+    if (!ops.includes(f2.op)) throw badRequest("bad_operator", `"${f2.op}" is not a filter for ${col3.name}`);
+    if (["eq", "ne", "lt", "le", "gt", "ge"].includes(f2.op) && !Number.isFinite(Number(f2.value))) {
+      throw badRequest("bad_value", `${col3.name}: "${f2.value}" is not a number`);
     }
-    if (f.op === "any_of" && !Array.isArray(f.value)) throw badRequest("bad_value", "any_of needs a list");
-    return { col: col.id, op: f.op, value: f.value };
+    if (f2.op === "any_of" && !Array.isArray(f2.value)) throw badRequest("bad_value", "any_of needs a list");
+    return { col: col3.id, op: f2.op, value: f2.value };
   });
   const sorts = (q.sorts || []).slice(0, 5).map((s) => {
     if (!visible.has(s.col)) throw badRequest("unknown_column", `Cannot sort by ${String(s.col).slice(0, 40)}`);
@@ -2787,13 +2792,13 @@ async function writeCells(access, ops, { opId } = {}) {
   const patches = /* @__PURE__ */ new Map();
   const rejected = [];
   for (const op of ops) {
-    const col = cols.get(op.col);
-    if (!col || col.access !== "write") {
+    const col3 = cols.get(op.col);
+    if (!col3 || col3.access !== "write") {
       rejected.push({ row: op.row, col: op.col, reason: "not editable" });
       continue;
     }
     const value = op.value === void 0 ? null : op.value;
-    const check = validateStored(col, value);
+    const check = validateStored(col3, value);
     if (!check.ok) {
       rejected.push({ row: op.row, col: op.col, reason: check.reason });
       continue;
@@ -2804,7 +2809,7 @@ async function writeCells(access, ops, { opId } = {}) {
       continue;
     }
     if (!patches.has(id)) patches.set(id, {});
-    patches.get(id)[col.id] = value;
+    patches.get(id)[col3.id] = value;
   }
   if (!patches.size) return { changed: 0, versions: [], computed: {}, rejected, overwrote: [] };
   const schema = await getWorkspaceSchema(access.table.workspace_id);
@@ -2854,7 +2859,7 @@ async function restoreRows2(access, ids) {
   return { restored: ids.length };
 }
 
-// ../api/src/repos/miscRepo.js
+// src/repos/miscRepo.js
 init_pool();
 init_rowQuery();
 var views = {
@@ -2989,7 +2994,7 @@ var audit = {
   }
 };
 
-// ../api/src/services/viewsService.js
+// src/services/viewsService.js
 init_errors();
 init_formula();
 function cleanRules(access, rules = []) {
@@ -3043,7 +3048,7 @@ function viewForCaller(access, view) {
     config: {
       ...c,
       columns: (c.columns || []).filter((id) => visible.has(id)),
-      filters: (c.filters || []).filter((f) => visible.has(f.col)),
+      filters: (c.filters || []).filter((f2) => visible.has(f2.col)),
       sorts: (c.sorts || []).filter((s) => visible.has(s.col)),
       hidden: (c.hidden || []).filter((id) => visible.has(id)),
       charts: (c.charts || []).filter((x) => visible.has(x.groupBy) && (!x.measure || visible.has(x.measure))),
@@ -3083,7 +3088,7 @@ async function remove(access, id) {
   return { deleted: id };
 }
 
-// ../api/src/services/exportService.js
+// src/services/exportService.js
 init_errors();
 var MAX_EXPORT = 5e4;
 var safe = (s) => /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
@@ -3093,15 +3098,15 @@ async function csv(access, q = {}) {
   const out = [];
   let header = null;
   for (let offset = 0; offset < MAX_EXPORT; offset += 1e3) {
-    const page = await readWindow(access, { offset, limit: 1e3, filters: q.filters ? JSON.parse(q.filters) : [] });
+    const page2 = await readWindow(access, { offset, limit: 1e3, filters: q.filters ? JSON.parse(q.filters) : [] });
     if (!header) {
-      header = page.columns;
+      header = page2.columns;
       out.push(header.map((id) => csvCell(safe(cols.get(id).name))).join(","));
     }
-    for (const [, , cells] of page.rows) {
+    for (const [, , cells] of page2.rows) {
       out.push(cells.map((v, i) => csvCell(safe(clipboardText(cols.get(header[i]), v)))).join(","));
     }
-    if (page.rows.length < 1e3) break;
+    if (page2.rows.length < 1e3) break;
   }
   return `\uFEFF${out.join("\r\n")}\r
 `;
@@ -3113,18 +3118,18 @@ async function search(access, q, limit = 50) {
   const textCols = access.columns.filter((c) => c.type === "text" || c.type === "select").slice(0, 6);
   const hits = /* @__PURE__ */ new Map();
   for (const c of textCols) {
-    const page = await readWindow(access, { filters: [{ col: c.id, op: "contains", value: term }], limit: Math.min(limit, 100) });
-    for (const r of page.rows) if (!hits.has(r[0])) hits.set(r[0], { row: r[0], col: c.id, columns: page.columns, cells: r[2] });
+    const page2 = await readWindow(access, { filters: [{ col: c.id, op: "contains", value: term }], limit: Math.min(limit, 100) });
+    for (const r of page2.rows) if (!hits.has(r[0])) hits.set(r[0], { row: r[0], col: c.id, columns: page2.columns, cells: r[2] });
     if (hits.size >= limit) break;
   }
   return { results: [...hits.values()].slice(0, limit) };
 }
 
-// ../api/src/controllers/tablesController.js
+// src/controllers/tablesController.js
 init_recalcJob();
 init_tablesRepo();
 
-// ../api/src/services/columnsService.js
+// src/services/columnsService.js
 init_formula();
 init_tablesRepo();
 init_errors();
@@ -3162,7 +3167,7 @@ async function addColumn(access, body) {
   const id = newColumnId();
   const formula = type === "formula" ? await prepareFormula(access, id, String(body.formula || "")) : null;
   const options = sanitizeOptions(type, body.options);
-  const col = await insertColumn({ id, table_id: access.table.id, name, type, options, formula });
+  const col3 = await insertColumn({ id, table_id: access.table.id, name, type, options, formula });
   await audit.log({
     workspace_id: access.table.workspace_id,
     user_id: access.user.id,
@@ -3173,19 +3178,19 @@ async function addColumn(access, body) {
     detail: { name, type, table: access.table.name }
   });
   if (type === "formula") await enqueue2(access.table.id, `formula ${name} added`);
-  return { column: col, needsRecalc: type === "formula" };
+  return { column: col3, needsRecalc: type === "formula" };
 }
 async function updateColumn2(access, colId, body) {
   requireWrite(access);
-  const col = access.columns.find((c) => c.id === colId);
-  if (!col) throw notFound("Column not found");
+  const col3 = access.columns.find((c) => c.id === colId);
+  if (!col3) throw notFound("Column not found");
   const patch = {};
-  if (body.name !== void 0) patch.name = String(body.name).trim().slice(0, 80) || col.name;
+  if (body.name !== void 0) patch.name = String(body.name).trim().slice(0, 80) || col3.name;
   if (body.width !== void 0) patch.width = Math.max(40, Math.min(800, body.width | 0));
   if (body.frozen !== void 0) patch.frozen = !!body.frozen;
   if (body.position !== void 0) patch.position = body.position | 0;
-  if (body.options !== void 0) patch.options = sanitizeOptions(col.type, body.options);
-  if (body.formula !== void 0 && col.type === "formula") patch.formula = await prepareFormula(access, colId, String(body.formula));
+  if (body.options !== void 0) patch.options = sanitizeOptions(col3.type, body.options);
+  if (body.formula !== void 0 && col3.type === "formula") patch.formula = await prepareFormula(access, colId, String(body.formula));
   const updated = await updateColumn(colId, body.version, patch);
   if (!updated) {
     const fresh = (await getColumns(access.table.id)).find((c) => c.id === colId);
@@ -3199,7 +3204,7 @@ async function updateColumn2(access, colId, body) {
       severity: "structural",
       target_type: "column",
       target_id: colId,
-      detail: { before: col.formula || col.name, after: patch.formula || patch.name }
+      detail: { before: col3.formula || col3.name, after: patch.formula || patch.name }
     });
   }
   if (patch.formula !== void 0) await enqueue2(access.table.id, `formula ${updated.name} changed`);
@@ -3250,7 +3255,7 @@ async function linkedTables(user, access) {
   return out;
 }
 
-// ../api/src/repos/changesRepo.js
+// src/repos/changesRepo.js
 init_pool();
 async function changesSince(tableId, sinceId, sinceAt, excludeUser, limit) {
   const { rows } = await query(
@@ -3297,7 +3302,7 @@ async function touchPresence(tableId, userId, rowId, colId) {
   return rows;
 }
 
-// ../api/src/services/changesService.js
+// src/services/changesService.js
 init_recalcJob();
 init_errors();
 var MAX_CELLS = 2e3;
@@ -3335,11 +3340,11 @@ async function changes(access, body = {}) {
 }
 function presenceCell(body) {
   const row = Number(body.cell?.row);
-  const col = typeof body.cell?.col === "string" && /^c_[a-z0-9]{3,16}$/.test(body.cell.col) ? body.cell.col : null;
-  return { row: Number.isSafeInteger(row) && row > 0 ? row : null, col };
+  const col3 = typeof body.cell?.col === "string" && /^c_[a-z0-9]{3,16}$/.test(body.cell.col) ? body.cell.col : null;
+  return { row: Number.isSafeInteger(row) && row > 0 ? row : null, col: col3 };
 }
 
-// ../api/src/services/aggregateService.js
+// src/services/aggregateService.js
 init_pool();
 init_sqlExpr();
 init_errors();
@@ -3357,7 +3362,7 @@ async function aggregate2(access, { groupBy, measure, agg: agg2 = "count", filte
   let key2 = valueExpr(g, gk);
   if (filterType(g) === "date") key2 = `substr(${key2}, 1, 7)`;
   const val = agg2 === "count" ? "count(*)" : `${agg2}(${valueExpr(m, p.add(m.id))})`;
-  const where = ["r.table_id = $1", "r.deleted_at IS NULL", ...v.filters.map((f) => filterSQL(v.colById.get(f.col), f, p))];
+  const where = ["r.table_id = $1", "r.deleted_at IS NULL", ...v.filters.map((f2) => filterSQL(v.colById.get(f2.col), f2, p))];
   const { rows } = await query(
     `SELECT ${key2} AS k, ${val}::float8 AS v, count(*)::int AS n FROM rows r WHERE ${where.join(" AND ")}
      GROUP BY 1 ORDER BY 2 DESC NULLS LAST LIMIT 500`,
@@ -3365,8 +3370,8 @@ async function aggregate2(access, { groupBy, measure, agg: agg2 = "count", filte
   );
   return { groupBy: g.id, measure: m?.id || null, agg: agg2, bars: order(g, rows) };
 }
-function order(col, rows) {
-  const t2 = filterType(col);
+function order(col3, rows) {
+  const t2 = filterType(col3);
   let list6 = rows.map((r) => ({ key: r.k === null ? null : String(r.k), value: r.v ?? 0, n: r.n }));
   if (list6.length > MAX_BARS) {
     const top = list6.slice(0, MAX_BARS - 1);
@@ -3375,14 +3380,14 @@ function order(col, rows) {
     list6 = top;
   }
   if (t2 === "select") {
-    const ch = col.options?.choices || [];
+    const ch = col3.options?.choices || [];
     const rank2 = (k) => k === null ? 1e6 : ch.indexOf(k) < 0 ? 1e5 : ch.indexOf(k);
     list6.sort((a, b) => a.other ? 1 : b.other ? -1 : rank2(a.key) - rank2(b.key));
   } else if (t2 === "date") list6.sort((a, b) => a.other ? 1 : b.other ? -1 : String(a.key).localeCompare(String(b.key)));
   return list6;
 }
 
-// ../api/src/services/groupsService.js
+// src/services/groupsService.js
 init_pool();
 init_sqlExpr();
 init_errors();
@@ -3394,7 +3399,7 @@ async function groups(access, { groupBy, filters = [] }) {
   const g = groupSQL(v.colById.get(v.groupBy), p);
   const numeric = access.columns.filter((c) => filterType(c) === "number").slice(0, 40);
   const sums = numeric.map((c) => `sum(${valueExpr(c, p.add(c.id))})::float8`);
-  const where = ["r.table_id = $1", "r.deleted_at IS NULL", ...v.filters.map((f) => filterSQL(v.colById.get(f.col), f, p))];
+  const where = ["r.table_id = $1", "r.deleted_at IS NULL", ...v.filters.map((f2) => filterSQL(v.colById.get(f2.col), f2, p))];
   const { rows } = await query(
     `SELECT ${g.key} AS k, min(${g.key === `(r.data->>$2)` ? g.key : `(r.data->>$2)`}) AS label, count(*)::int AS n
             ${sums.length ? `, ARRAY[${sums.join(", ")}] AS sums` : ""}
@@ -3410,7 +3415,7 @@ async function groups(access, { groupBy, filters = [] }) {
   };
 }
 
-// ../api/src/controllers/tablesController.js
+// src/controllers/tablesController.js
 var columnMeta = (c) => ({
   id: c.id,
   name: c.name,
@@ -3480,14 +3485,14 @@ async function groups2(req, res) {
   res.json(await groups(req.access, req.body || {}));
 }
 
-// ../api/src/services/typeChangeService.js
+// src/services/typeChangeService.js
 init_pool();
 init_errors();
 init_accessService();
 async function typeChangePreview(access, colId, newType, options = {}) {
   requireWrite(access);
-  const col = access.columns.find((c) => c.id === colId);
-  if (!col || col.type === "formula" || col.type === "link") throw badRequest("bad_column", "This column cannot change type");
+  const col3 = access.columns.find((c) => c.id === colId);
+  if (!col3 || col3.type === "formula" || col3.type === "link") throw badRequest("bad_column", "This column cannot change type");
   const target = { type: newType, options: sanitizeOptions(newType, options) };
   const { rows } = await query(
     `SELECT id, data->${"$2"} AS v FROM rows WHERE table_id = $1 AND deleted_at IS NULL AND data ? $2`,
@@ -3500,7 +3505,7 @@ async function typeChangePreview(access, colId, newType, options = {}) {
     if (res.ok) ok2++;
     else failed.push({ row: r.id, value: r.v, reason: res.reason });
   }
-  return { column: col.name, from: col.type, to: newType, convertible: ok2, failing: failed.length, examples: failed.slice(0, 20) };
+  return { column: col3.name, from: col3.type, to: newType, convertible: ok2, failing: failed.length, examples: failed.slice(0, 20) };
 }
 async function typeChangeApply(access, colId, newType, options, onFail) {
   const preview = await typeChangePreview(access, colId, newType, options);
@@ -3535,7 +3540,7 @@ async function typeChangeApply(access, colId, newType, options, onFail) {
   });
 }
 
-// ../api/src/services/historyService.js
+// src/services/historyService.js
 init_errors();
 init_accessService();
 var visibleCol = (access, colId) => {
@@ -3580,19 +3585,19 @@ var listSnapshots = (access) => snapshots.list(access.table.id);
 async function readSnapshot(access, snapId, q) {
   const snap = await snapshots.get(snapId);
   if (!snap || snap.table_id !== access.table.id) throw notFound("Snapshot not found");
-  const page = await readWindow(access, { ...q, filters: [], sorts: [] });
-  const ids = page.rows.map((r) => r[0]);
+  const page2 = await readWindow(access, { ...q, filters: [], sorts: [] });
+  const ids = page2.rows.map((r) => r[0]);
   const reverts = await history.revertAfter(access.table.id, snap.history_watermark, ids);
-  const at = new Map(page.columns.map((c, i) => [c, i]));
-  const byRow = new Map(page.rows.map((r) => [r[0], r]));
+  const at = new Map(page2.columns.map((c, i) => [c, i]));
+  const byRow = new Map(page2.rows.map((r) => [r[0], r]));
   for (const rv of reverts) {
     const row = byRow.get(rv.row_id);
     if (row && at.has(rv.column_id)) row[2][at.get(rv.column_id)] = rv.old;
   }
-  return { snapshot: { id: snap.id, name: snap.name }, ...page };
+  return { snapshot: { id: snap.id, name: snap.name }, ...page2 };
 }
 
-// ../api/src/services/sharesService.js
+// src/services/sharesService.js
 init_accessRepo();
 init_errors();
 init_accessService();
@@ -3662,14 +3667,14 @@ async function revoke(wsAccess, id) {
 }
 var list2 = (wsAccess) => shares.list(wsAccess.workspaceId);
 
-// ../api/src/services/adminService.js
+// src/services/adminService.js
 init_accessRepo();
 init_tablesRepo();
 init_pool();
 init_errors();
 init_accessService();
 
-// ../api/src/services/exposureService.js
+// src/services/exposureService.js
 init_formula();
 init_accessRepo();
 init_tablesRepo();
@@ -3704,7 +3709,7 @@ async function exposures(workspaceId) {
   return out;
 }
 
-// ../api/src/services/adminService.js
+// src/services/adminService.js
 var ROLE_ACCESS2 = { owner: "write", editor: "write", viewer: "read" };
 var RANK2 = { none: 0, read: 1, write: 2 };
 async function tableInWorkspace(ws, tableId) {
@@ -3745,12 +3750,12 @@ async function matrix(ws, tableId) {
 }
 async function whoCanSee(ws, tableId, colId) {
   const m = await matrix(ws, tableId);
-  const col = m.columns.find((c) => c.id === colId);
-  if (!col) throw notFound("Column not found");
+  const col3 = m.columns.find((c) => c.id === colId);
+  if (!col3) throw notFound("Column not found");
   const rules = m.rules.filter((r) => r.column_id === colId);
   const derived = (await exposures(ws.workspaceId)).filter((x) => x.source.id === colId);
   return {
-    column: col,
+    column: col3,
     rules,
     derived,
     // visible formulas computed from this column, and who sees them despite the rule
@@ -3801,7 +3806,7 @@ async function listExposures(ws) {
   return exposures(ws.workspaceId);
 }
 
-// ../api/src/repos/commentsRepo.js
+// src/repos/commentsRepo.js
 init_pool();
 async function forCell(rowId, colId) {
   const { rows } = await query(
@@ -3857,7 +3862,7 @@ async function setEmailMentions(userId, on) {
   await query("UPDATE users SET email_mentions = $2 WHERE id = $1", [userId, !!on]);
 }
 
-// ../api/src/services/commentsService.js
+// src/services/commentsService.js
 init_accessRepo();
 init_accessService();
 init_errors();
@@ -3878,17 +3883,17 @@ function parseMentions(body, members) {
   }
   return [...out];
 }
-async function create4(access, { row, col, body }) {
-  visibleCol2(access, col);
+async function create4(access, { row, col: col3, body }) {
+  visibleCol2(access, col3);
   const text2 = String(body || "").trim();
   if (!text2 || text2.length > 2e3) throw badRequest("bad_comment", "A comment needs 1 to 2,000 characters");
   const members = await workspaceMembers(access.table.workspace_id);
   const mentions = [];
   for (const id of parseMentions(text2, members)) {
     const other = await forTable({ id }, access.table.id).catch(() => null);
-    if (other && other.columns.some((c2) => c2.id === col)) mentions.push(id);
+    if (other && other.columns.some((c2) => c2.id === col3)) mentions.push(id);
   }
-  const c = await create3({ table_id: access.table.id, row_id: Number(row), column_id: col, user_id: access.user.id, body: text2, mentions });
+  const c = await create3({ table_id: access.table.id, row_id: Number(row), column_id: col3, user_id: access.user.id, body: text2, mentions });
   if (!c) throw notFound("Row not found");
   await queueMentions(c.id, mentions.filter((id) => id !== access.user.id));
   return c;
@@ -3922,18 +3927,18 @@ async function updateSettings(user, { emailMentions }) {
   return { emailMentions };
 }
 
-// ../api/src/services/formsService.js
+// src/services/formsService.js
 import { createHash as createHash2 } from "node:crypto";
 init_formula();
 
-// ../api/src/repos/formsRepo.js
+// src/repos/formsRepo.js
 init_pool();
 var PUBLIC = "id, table_id, title, intro, columns, required, expires_at";
-async function create5(f) {
+async function create5(f2) {
   const { rows } = await query(
     `INSERT INTO forms (token_hash, table_id, title, intro, columns, required, created_by, expires_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${PUBLIC}, created_at`,
-    [f.token_hash, f.table_id, f.title, f.intro, f.columns, f.required, f.created_by, f.expires_at]
+    [f2.token_hash, f2.table_id, f2.title, f2.intro, f2.columns, f2.required, f2.created_by, f2.expires_at]
   );
   return rows[0];
 }
@@ -3976,7 +3981,7 @@ async function revoke2(id, workspaceId) {
   return rowCount > 0;
 }
 
-// ../api/src/services/formsService.js
+// src/services/formsService.js
 init_rowsRepo();
 init_tablesRepo();
 init_accessRepo();
@@ -4092,7 +4097,7 @@ async function revoke3(ws, id) {
   return { revoked: id };
 }
 
-// ../api/src/controllers/otherControllers.js
+// src/controllers/otherControllers.js
 var columnsCtl = {
   add: async (req, res) => res.status(201).json(await addColumn(req.access, req.body)),
   update: async (req, res) => res.json(await updateColumn2(req.access, req.params.colId, req.body)),
@@ -4163,7 +4168,7 @@ var formsCtl = {
   revoke: async (req, res) => res.json(await revoke3(req.ws, req.params.formId))
 };
 
-// ../api/src/routes/index.js
+// src/routes/index.js
 init_pool();
 var router = Router();
 router.get("/health", h(async (_req, res) => {
@@ -4241,7 +4246,7 @@ w.post("/admin/shares/:shareId/revoke", h(adminCtl.revoke));
 w.get("/admin/forms", h(formsCtl.list));
 w.post("/admin/forms/:formId/revoke", h(formsCtl.revoke));
 
-// ../api/src/app.js
+// src/app.js
 init_errors();
 var PREVIEW = /^https:\/\/lattice-(web|admin)(-git-[a-z0-9-]+)?(-[a-z0-9]+)?\.vercel\.app$/;
 function allowedOrigin(origin) {
@@ -4280,8 +4285,474 @@ app.use((err, _req, res, _next) => {
   return res.status(500).json({ error: { code: "internal", message: "Something went wrong on our side" } });
 });
 var app_default = app;
+
+// src/setup/oneClickSetup.js
+init_pool();
+
+// scripts/seedPlan.js
+import { randomUUID as randomUUID2 } from "node:crypto";
+
+// scripts/seedSchema.js
+var col = (id, name, type, extra = {}) => ({ id, name, type, options: {}, width: 120, ...extra });
+var num2 = (id, name, opts = {}, extra = {}) => col(id, name, "number", { options: opts, ...extra });
+var sel = (id, name, choices) => col(id, name, "select", { options: { choices } });
+var f = (id, name, formula, opts = {}) => col(id, name, "formula", { formula, options: opts, read_only: true });
+var CATEGORIES = ["Structure", "Graphics", "Lighting", "AV", "Furniture", "Flooring", "Labour", "Transport"];
+var TABLES = {
+  clients: {
+    name: "Clients",
+    idBase: 1,
+    rows: 200,
+    columns: [
+      col("c_clname", "Name", "text", { width: 200, frozen: true }),
+      sel("c_clcountry", "Country", ["Spain", "Portugal", "France", "Germany", "UK", "Italy"]),
+      col("c_clcontact", "Contact", "text"),
+      col("c_clemail", "Email", "text", { width: 200 }),
+      col("c_clsince", "Client since", "date")
+    ]
+  },
+  projects: {
+    name: "Projects",
+    idBase: 1001,
+    rows: 350,
+    columns: [
+      col("c_prname", "Name", "text", { width: 220, frozen: true }),
+      col("c_prclient", "Client", "link", { options: { linkTable: "clients" } }),
+      f("c_prclname", "Client name", "CONCAT({#c_prclient}.{#c_clname})"),
+      sel("c_prstatus", "Status", ["Enquiry", "Quoted", "Won", "Built", "Lost"]),
+      col("c_prstart", "Build date", "date"),
+      num2("c_prlabour", "Labour", { precision: 2, currency: "EUR" }),
+      col("c_pritems", "Line items", "link", { options: { linkTable: "items" } }),
+      f("c_prtotal", "Total", "SUM({#c_pritems}.{#c_linet})", { precision: 2, currency: "EUR", resultType: "number" }),
+      f(
+        "c_prlshare",
+        "Labour share",
+        "IF({#c_prtotal} = 0, 0, {#c_prlabour} / {#c_prtotal})",
+        { precision: 1, percent: true, resultType: "number" }
+      ),
+      num2("c_prmtarget", "Target margin", { precision: 0, percent: true }, { money: true })
+    ]
+  },
+  items: {
+    name: "Line items",
+    idBase: 100001,
+    rows: 5e4,
+    columns: [
+      col("c_lidesc", "Description", "text", { width: 220, frozen: true }),
+      col("c_liref", "Ref", "text", { width: 100 }),
+      sel("c_licat", "Category", CATEGORIES),
+      col("c_lisupp", "Supplier", "text"),
+      sel("c_limat", "Material", ["MDF", "Aluminium", "Steel", "Fabric", "Acrylic", "Timber", "\u2014"]),
+      num2("c_liqty", "Qty", { precision: 0 }, { width: 80 }),
+      sel("c_liunit", "Unit", ["pcs", "m", "m\xB2", "hr", "day"]),
+      num2("c_lirate", "Rate", { precision: 2, currency: "EUR" }),
+      num2("c_lidisc", "Discount", { precision: 0, percent: true }, { width: 90 }),
+      f("c_linet", "Net", "ROUND({#c_liqty} * {#c_lirate} * (1 - {#c_lidisc}), 2)", { precision: 2, resultType: "number" }),
+      num2("c_licrate", "Cost rate", { precision: 2, currency: "EUR" }, { money: true }),
+      f("c_licost", "Cost", "ROUND({#c_liqty} * {#c_licrate}, 2)", { precision: 2, resultType: "number", money: true }),
+      f("c_limargin", "Margin", "{#c_linet} - {#c_licost}", { precision: 2, resultType: "number", money: true }),
+      f(
+        "c_limpct",
+        "Margin %",
+        "IF({#c_linet} = 0, 0, {#c_limargin} / {#c_linet})",
+        { precision: 1, percent: true, resultType: "number", money: true }
+      ),
+      num2("c_liw", "Width mm", { precision: 0 }, { width: 90 }),
+      num2("c_lih", "Height mm", { precision: 0 }, { width: 90 }),
+      num2("c_lid", "Depth mm", { precision: 0 }, { width: 90 }),
+      f("c_liarea", "Area m\xB2", "{#c_liw} * {#c_lih} / 1000000", { precision: 2, resultType: "number" }),
+      f("c_lirpm", "Net per m\xB2", "{#c_linet} / {#c_liarea}", { precision: 2, resultType: "number" }),
+      num2("c_liweight", "Weight kg", { precision: 1 }),
+      col("c_liorder", "Order date", "date"),
+      num2("c_lilead", "Lead days", { precision: 0 }, { width: 90 }),
+      f("c_lideliv", "Delivery", "{#c_liorder} + {#c_lilead}", { resultType: "date" }),
+      col("c_liappr", "Approved", "checkbox", { width: 90 }),
+      col("c_linotes", "Notes", "text", { width: 240 }),
+      num2("c_libatch", "Batch", { precision: 0 }, { width: 80 }),
+      sel("c_licolour", "Colour", ["White", "Black", "Grey", "Brand", "Natural"]),
+      sel("c_lifinish", "Finish", ["Matt", "Gloss", "Satin", "Raw"]),
+      num2("c_lihours", "Install hours", { precision: 1 }),
+      num2("c_licrew", "Crew", { precision: 0 }, { width: 70 }),
+      f("c_lilabour", "Labour cost", "{#c_lihours} * {#c_licrew} * 45", { precision: 2, resultType: "number", money: true }),
+      num2("c_livat", "VAT", { precision: 0, percent: true }, { width: 70 }),
+      f("c_ligross", "Gross", "ROUND({#c_linet} * (1 + {#c_livat}), 2)", { precision: 2, resultType: "number" }),
+      sel("c_liwh", "Warehouse", ["Madrid", "Valencia", "Barcelona"]),
+      col("c_lishelf", "Shelf", "text", { width: 80 }),
+      col("c_liret", "Returnable", "checkbox", { width: 90 }),
+      num2("c_liins", "Insured value", { precision: 2 }, { money: true }),
+      col("c_lipo", "PO number", "text"),
+      col("c_liinv", "Invoice date", "date"),
+      f(
+        "c_lidinv",
+        "Days to invoice",
+        'IF(ISBLANK({#c_liinv}), "", DAYS({#c_liinv}, {#c_liorder}))',
+        { precision: 0, resultType: "number" }
+      )
+    ]
+  }
+};
+function engineSchema(tableIds2) {
+  const tables = {};
+  for (const [key2, t2] of Object.entries(TABLES)) {
+    tables[tableIds2[key2]] = {
+      id: tableIds2[key2],
+      name: t2.name,
+      columns: t2.columns.map((c) => ({
+        ...c,
+        options: c.options.linkTable ? { ...c.options, linkTable: tableIds2[c.options.linkTable] } : c.options
+      }))
+    };
+  }
+  return { tables };
+}
+
+// scripts/seedRows.js
+init_formula();
+function rng(seed) {
+  let s = seed >>> 0;
+  const r = () => {
+    s = s * 1664525 + 1013904223 >>> 0;
+    return s / 2 ** 32;
+  };
+  r.int = (a, b) => a + Math.floor(r() * (b - a + 1));
+  r.pick = (arr) => arr[Math.floor(r() * arr.length)];
+  r.chance = (p) => r() < p;
+  return r;
+}
+var iso2 = (days) => new LDate(days).toISO();
+var D2024 = 19723;
+var WORDS = [
+  "Header",
+  "Back wall",
+  "Plinth",
+  "Counter",
+  "Lightbox",
+  "Fascia",
+  "Totem",
+  "Shelf unit",
+  "Meeting pod",
+  "Storage",
+  "Carpet tile",
+  "Raised floor",
+  "Truss",
+  "LED strip",
+  'Screen 55"',
+  "Banner"
+];
+var PEOPLE = ["Ana", "Luis", "Marta", "Pablo", "Elena", "Jorge", "Luc\xEDa", "Diego", "Sof\xEDa", "Ra\xFAl"];
+var FIRMS = [
+  "Iberia Foods",
+  "Nordtech",
+  "Atlas Pharma",
+  "Verde Energy",
+  "Costa Wines",
+  "Helix Motors",
+  "Lumen Optics",
+  "Prado Textiles",
+  "Sierra Labs",
+  "Bravo Sports"
+];
+function generate(tableIds2) {
+  const r = rng(2026);
+  const out = { clients: [], projects: [], items: [] };
+  const T = TABLES;
+  for (let i = 0; i < T.clients.rows; i++) {
+    const firm = `${FIRMS[i % FIRMS.length]}${i >= FIRMS.length ? ` ${Math.floor(i / FIRMS.length) + 1}` : ""}`;
+    out.clients.push({ id: T.clients.idBase + i, data: {
+      c_clname: firm,
+      c_clcountry: r.pick(T.clients.columns[1].options.choices),
+      c_clcontact: r.pick(PEOPLE),
+      c_clemail: `${firm.toLowerCase().replace(/[^a-z0-9]+/g, ".")}@example.com`,
+      c_clsince: iso2(D2024 - r.int(0, 3e3))
+    } });
+  }
+  const perProject = Math.floor(T.items.rows / T.projects.rows);
+  for (let i = 0; i < T.projects.rows; i++) {
+    const first = T.items.idBase + i * perProject;
+    const last = i === T.projects.rows - 1 ? T.items.idBase + T.items.rows - 1 : first + perProject - 1;
+    const items = [];
+    for (let id = first; id <= last; id++) items.push(id);
+    out.projects.push({ id: T.projects.idBase + i, data: {
+      c_prname: `${r.pick(["Fitur", "MWC", "Alimentaria", "Expo \xD3ptica", "Genera", "BiT"])} ${2024 + i % 3} \u2013 #${i + 1}`,
+      c_prclient: [T.clients.idBase + r.int(0, T.clients.rows - 1)],
+      c_prstatus: r.pick(["Enquiry", "Quoted", "Won", "Won", "Built", "Lost"]),
+      c_prstart: iso2(D2024 + r.int(0, 1e3)),
+      c_prlabour: r.int(2e3, 4e4),
+      c_pritems: items,
+      c_prmtarget: r.pick([0.2, 0.25, 0.3, 0.35])
+    } });
+  }
+  for (let i = 0; i < T.items.rows; i++) out.items.push({ id: T.items.idBase + i, data: itemData(r, i) });
+  const schema = engineSchema(tableIds2);
+  const engine = createEngine(schema, { today: new LDate(20527) });
+  const byId = /* @__PURE__ */ new Map();
+  for (const k of ["items", "clients", "projects"]) {
+    for (const row of out[k]) {
+      byId.set(row.id, row.data);
+      row.position = row.id;
+    }
+  }
+  const getLinked = (_t, ids, col3) => ids.map((id) => byId.get(id)?.[col3] ?? null);
+  for (const k of ["items", "clients", "projects"]) {
+    for (const row of out[k]) engine.recalcAll(tableIds2[k], row.data, getLinked);
+  }
+  return out;
+}
+function itemData(r, i) {
+  const cat = r.chance(4e-3) ? "Legacy" : r.pick(CATEGORIES);
+  const qty = r.chance(0.01) ? null : r.int(1, 40);
+  const rate = Math.round(r() * 9e4) / 100 + 5;
+  const order2 = D2024 + r.int(0, 900);
+  const d = {
+    c_lidesc: `${r.pick(WORDS)} ${r.chance(0.3) ? r.pick(["A", "B", "C"]) : ""}`.trim(),
+    c_liref: `LI-${String(i + 1).padStart(6, "0")}`,
+    c_licat: cat,
+    c_lisupp: r.pick(["Expoflex", "Gr\xE1ficas Sur", "LuxLED", "Mobiliario M", "Truss Pro"]),
+    c_limat: r.pick(["MDF", "Aluminium", "Steel", "Fabric", "Acrylic", "Timber", "\u2014"]),
+    c_liqty: qty,
+    c_liunit: r.pick(["pcs", "m", "m\xB2", "hr", "day"]),
+    c_lirate: rate,
+    c_lidisc: r.pick([0, 0, 0, 0.05, 0.1, 0.15]),
+    c_licrate: Math.round(rate * (0.55 + r() * 0.3) * 100) / 100,
+    c_liw: r.chance(0.05) ? 0 : r.int(100, 6e3),
+    c_lih: r.int(100, 4e3),
+    c_lid: r.int(10, 1200),
+    c_liweight: Math.round(r() * 3e3) / 10,
+    c_liorder: iso2(order2),
+    c_lilead: r.int(2, 45),
+    c_liappr: r.chance(0.7),
+    c_libatch: r.int(1, 12),
+    c_licolour: r.pick(["White", "Black", "Grey", "Brand", "Natural"]),
+    c_lifinish: r.pick(["Matt", "Gloss", "Satin", "Raw"]),
+    c_lihours: Math.round(r() * 160) / 10,
+    c_licrew: r.int(1, 6),
+    c_livat: r.pick([0.21, 0.21, 0.1, 0]),
+    c_liwh: r.pick(["Madrid", "Valencia", "Barcelona"]),
+    c_lishelf: `${r.pick(["A", "B", "C", "D"])}-${r.int(1, 40)}`,
+    c_liret: r.chance(0.4),
+    c_liins: Math.round(r() * 5e5) / 100,
+    c_lipo: r.chance(0.6) ? `PO-${r.int(1e4, 99999)}` : null,
+    c_liinv: r.chance(0.5) ? iso2(order2 + r.int(10, 120)) : null
+  };
+  if (r.chance(0.08)) d.c_linotes = r.pick([
+    "Check colour with client",
+    "Fragile \u2013 crate it",
+    "Reuse from 2024",
+    'Needs "rigging" sign-off',
+    "Line one\nline two",
+    "Tab	inside"
+  ]);
+  for (const k of Object.keys(d)) if (d[k] === null) delete d[k];
+  return d;
+}
+
+// scripts/seedPlan.js
+var SEED_USERS = [
+  { email: "owner@lattice.test", name: "Rafa (owner)", role: "owner", groups: [] },
+  { email: "estimator@lattice.test", name: "Carmen (estimator)", role: "editor", groups: [] },
+  { email: "production@lattice.test", name: "Iker (production)", role: "editor", groups: ["Production"] },
+  { email: "viewer@lattice.test", name: "Nuria (viewer)", role: "viewer", groups: [] }
+];
+function plan(passwordHash) {
+  const ws = randomUUID2();
+  const group = randomUUID2();
+  const tableIds2 = Object.fromEntries(Object.keys(TABLES).map((k) => [k, randomUUID2()]));
+  const users = SEED_USERS.map((u) => ({ ...u, id: randomUUID2() }));
+  const stmts = [];
+  const q = (text2, params) => stmts.push({ text: text2, params });
+  q("INSERT INTO workspaces (id, name) VALUES ($1, $2)", [ws, "Expo Stands Ltd"]);
+  q("INSERT INTO groups (id, workspace_id, name) VALUES ($1, $2, $3)", [group, ws, "Production"]);
+  for (const u of users) {
+    q("INSERT INTO users (id, email, name, password_hash) VALUES ($1, $2, $3, $4)", [u.id, u.email, u.name, passwordHash]);
+    q("INSERT INTO members (workspace_id, user_id, role) VALUES ($1, $2, $3)", [ws, u.id, u.role]);
+    if (u.groups.includes("Production")) q("INSERT INTO group_members (group_id, user_id) VALUES ($1, $2)", [group, u.id]);
+  }
+  for (const [key2, t2] of Object.entries(TABLES)) {
+    q(
+      "INSERT INTO tables (id, workspace_id, name, primary_column_id) VALUES ($1, $2, $3, $4)",
+      [tableIds2[key2], ws, t2.name, t2.columns[0].id]
+    );
+    t2.columns.forEach((c, i) => {
+      const options = c.options.linkTable ? { ...c.options, linkTable: tableIds2[c.options.linkTable] } : c.options;
+      q(
+        `INSERT INTO columns (id, table_id, name, type, options, formula, width, position, frozen, read_only)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [
+          c.id,
+          tableIds2[key2],
+          c.name,
+          c.type,
+          JSON.stringify(options),
+          c.formula || null,
+          c.width,
+          i,
+          !!c.frozen,
+          !!c.read_only
+        ]
+      );
+      const money = c.money || c.options.money;
+      if (money) q("INSERT INTO column_acl (column_id, principal, access) VALUES ($1, $2, $3)", [c.id, `group:${group}`, "none"]);
+    });
+    const visible = t2.columns.map((c) => c.id);
+    q(
+      "INSERT INTO views (table_id, name, config) VALUES ($1, $2, $3)",
+      [tableIds2[key2], "All", JSON.stringify({ columns: visible, filters: [], sorts: [] })]
+    );
+    if (key2 === "items") {
+      q("INSERT INTO views (table_id, name, config) VALUES ($1, $2, $3)", [
+        tableIds2[key2],
+        "Production \u2013 no money",
+        JSON.stringify({
+          columns: t2.columns.filter((c) => !c.money && !c.options.money).map((c) => c.id),
+          filters: [{ col: "c_liappr", op: "is", value: true }],
+          sorts: [{ col: "c_liorder", dir: "asc" }]
+        })
+      ]);
+    }
+  }
+  const rows = generate(tableIds2);
+  const linkCols = [];
+  for (const [key2, t2] of Object.entries(TABLES)) {
+    for (const c of t2.columns) if (c.type === "link") linkCols.push({ key: key2, col: c.id });
+  }
+  return { ws, tableIds: tableIds2, users, stmts, rows, linkCols };
+}
+
+// src/setup/oneClickSetup.js
+var BATCH2 = 2e3;
+var BUDGET_MS = 15e3;
+async function migrate(migrations) {
+  await query("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
+  const done = new Set((await query("SELECT name FROM schema_migrations")).rows.map((r) => r.name));
+  for (const [name, sql] of migrations) {
+    if (done.has(name)) continue;
+    await tx(async (db) => {
+      await db.query(sql);
+      await db.query("INSERT INTO schema_migrations (name) VALUES ($1)", [name]);
+    });
+  }
+}
+async function seedWorkspace() {
+  const p = plan(await hashPassword("lattice-demo"));
+  await tx(async (db) => {
+    for (const s of p.stmts) await db.query(s.text, s.params);
+  });
+}
+async function tableIds() {
+  const { rows } = await query(`SELECT t.id, t.name FROM tables t JOIN workspaces w ON w.id = t.workspace_id WHERE w.name = 'Expo Stands Ltd'`);
+  const byName2 = Object.fromEntries(rows.map((r) => [r.name, r.id]));
+  return Object.fromEntries(Object.entries(TABLES).map(([k, t2]) => [k, byName2[t2.name]]));
+}
+function work(ids) {
+  const rows = generate(ids);
+  const flat = [];
+  const links = [];
+  for (const [key2, list6] of Object.entries(rows)) for (const r of list6) flat.push([r.id, ids[key2], r.position, JSON.stringify(r.data)]);
+  for (const [key2, t2] of Object.entries(TABLES)) {
+    for (const c of t2.columns) if (c.type === "link") for (const r of rows[key2]) for (const to of r.data[c.id] || []) links.push([c.id, r.id, to]);
+  }
+  return { flat, links };
+}
+var col2 = (list6, i) => list6.map((x) => x[i]);
+async function insertRows4(batch) {
+  await query(
+    `INSERT INTO rows (id, table_id, position, data)
+    SELECT * FROM unnest($1::bigint[], $2::uuid[], $3::float8[], $4::jsonb[]) ON CONFLICT (id) DO NOTHING`,
+    [col2(batch, 0), col2(batch, 1), col2(batch, 2), col2(batch, 3)]
+  );
+}
+async function insertLinks(batch) {
+  await query(
+    `INSERT INTO links (column_id, from_row, to_row)
+    SELECT * FROM unnest($1::text[], $2::bigint[], $3::bigint[]) ON CONFLICT DO NOTHING`,
+    [col2(batch, 0), col2(batch, 1), col2(batch, 2)]
+  );
+}
+async function isComplete() {
+  const r = await query(`SELECT to_regclass('public.schema_migrations') IS NOT NULL AS m`);
+  if (!r.rows[0].m) return false;
+  const s = await query(`SELECT count(*)::int AS n FROM schema_migrations WHERE name = 'seed:complete'`).catch(() => ({ rows: [{ n: 0 }] }));
+  return s.rows[0].n > 0;
+}
+async function runStep(step2, migrations) {
+  if (await isComplete()) return { done: true, message: "Already set up." };
+  const t0 = Date.now();
+  if (step2 === 0) {
+    await migrate(migrations);
+    const u = await query("SELECT count(*)::int AS n FROM users");
+    if (!u.rows[0].n) await seedWorkspace();
+  }
+  const { flat, links } = work(await tableIds());
+  const total = flat.length + links.length;
+  let i = step2;
+  while (i < total && Date.now() - t0 < BUDGET_MS) {
+    if (i < flat.length) {
+      const b = flat.slice(i, Math.min(i + BATCH2, flat.length));
+      await insertRows4(b);
+      i += b.length;
+    } else {
+      const j = i - flat.length;
+      const b = links.slice(j, j + BATCH2 * 2);
+      await insertLinks(b);
+      i += b.length;
+    }
+  }
+  if (i < total) return { done: false, next: i, total };
+  await query("SELECT setval(pg_get_serial_sequence('rows', 'id'), (SELECT max(id) FROM rows))");
+  await query("ANALYZE");
+  await query(`INSERT INTO schema_migrations (name) VALUES ('seed:complete') ON CONFLICT DO NOTHING`);
+  return { done: true, total, message: "Database ready." };
+}
+var page = (title, body, refresh) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+${refresh ? `<meta http-equiv="refresh" content="0;url=${refresh}">` : ""}
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:0 20px;color:#1d2330}progress{width:100%;height:14px}</style>
+</head><body><h1>${title}</h1>${body}</body></html>`;
+function setupHandler(migrations) {
+  return async (req, res) => {
+    const step2 = Math.max(0, Number(new URL(req.url, "http://x").searchParams.get("step")) || 0);
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    res.setHeader("cache-control", "no-store");
+    try {
+      const r = await runStep(step2, migrations);
+      if (r.done) {
+        res.end(page("Lattice is ready", `<p>${r.message}</p><p><a href="/">Open Lattice</a> and sign in with <b>owner@lattice.test</b> / <b>lattice-demo</b>.</p>`));
+        return;
+      }
+      const pct = Math.round(r.next / r.total * 100);
+      res.end(page("Setting up Lattice\u2026", `<p>Loading demo data: ${pct}% \u2014 keep this tab open, it continues by itself.</p><progress value="${r.next}" max="${r.total}"></progress>`, `/api/setup?step=${r.next}`));
+    } catch (e) {
+      res.statusCode = 500;
+      res.end(page("Setup stopped", `<p>${String(e.message).replace(/[<&]/g, (c) => c === "<" ? "&lt;" : "&amp;")}</p><p><a href="/api/setup?step=${step2}">Try again</a></p>`));
+    }
+  };
+}
+
+// src/db/migrations/001_init.sql
+var init_default = "-- Lattice schema. Storage model: one row per record, values in JSONB keyed by stable\n-- column id (ADR-003 in docs/DECISIONS.md). History, links and permissions are tables.\n\n\n\nCREATE TABLE workspaces (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  name text NOT NULL CHECK (length(name) BETWEEN 1 AND 120),\n  created_at timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE TABLE users (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  email text NOT NULL UNIQUE CHECK (email = lower(email)),\n  name text NOT NULL,\n  password_hash text NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\n\n-- Level 1: workspace role\nCREATE TABLE members (\n  workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,\n  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  role text NOT NULL CHECK (role IN ('owner', 'editor', 'viewer')),\n  PRIMARY KEY (workspace_id, user_id)\n);\n\nCREATE TABLE groups (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,\n  name text NOT NULL,\n  UNIQUE (workspace_id, name)\n);\nCREATE TABLE group_members (\n  group_id uuid NOT NULL REFERENCES groups(id) ON DELETE CASCADE,\n  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  PRIMARY KEY (group_id, user_id)\n);\n\nCREATE TABLE tables (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,\n  name text NOT NULL CHECK (length(name) BETWEEN 1 AND 120),\n  primary_column_id text,\n  archived_at timestamptz,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\n\n-- Column definitions as data. id is stable across renames: formulas store it.\nCREATE TABLE columns (\n  id text PRIMARY KEY CHECK (id ~ '^c_[a-z0-9]{3,16}$'),\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  name text NOT NULL CHECK (length(name) BETWEEN 1 AND 80),\n  type text NOT NULL CHECK (type IN ('text', 'number', 'date', 'checkbox', 'select', 'link', 'formula')),\n  options jsonb NOT NULL DEFAULT '{}',\n  formula text CHECK (formula IS NULL OR length(formula) <= 4000),\n  width int NOT NULL DEFAULT 140 CHECK (width BETWEEN 40 AND 800),\n  position int NOT NULL,\n  frozen boolean NOT NULL DEFAULT false,\n  read_only boolean NOT NULL DEFAULT false,\n  version int NOT NULL DEFAULT 1,\n  deleted_at timestamptz\n);\nCREATE INDEX columns_table ON columns (table_id, position) WHERE deleted_at IS NULL;\n\nCREATE TABLE rows (\n  id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,  -- BY DEFAULT so imports keep ids\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  position double precision NOT NULL,\n  data jsonb NOT NULL DEFAULT '{}' CHECK (pg_column_size(data) < 262144),\n  version int NOT NULL DEFAULT 1,\n  created_at timestamptz NOT NULL DEFAULT now(),\n  updated_at timestamptz NOT NULL DEFAULT now(),\n  updated_by uuid,\n  deleted_at timestamptz\n);\nCREATE INDEX rows_table_pos ON rows (table_id, position, id) WHERE deleted_at IS NULL;\n\n-- Links: the join table is the truth; rows.data[link col] holds a denormalised array of\n-- ids written in the same transaction, so reading a page needs no join.\nCREATE TABLE links (\n  column_id text NOT NULL REFERENCES columns(id) ON DELETE CASCADE,\n  from_row bigint NOT NULL REFERENCES rows(id) ON DELETE CASCADE,\n  to_row bigint NOT NULL REFERENCES rows(id) ON DELETE CASCADE,\n  PRIMARY KEY (column_id, from_row, to_row)\n);\nCREATE INDEX links_reverse ON links (column_id, to_row);\n\nCREATE TABLE cell_history (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  table_id uuid NOT NULL,\n  row_id bigint NOT NULL,\n  column_id text NOT NULL,\n  old jsonb,\n  new jsonb,\n  user_id uuid,\n  batch_id uuid,\n  at timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX cell_history_cell ON cell_history (row_id, column_id, id DESC);\nCREATE INDEX cell_history_table ON cell_history (table_id, id);\n\n-- Levels 2 and 4: table and column restrictions. Rules only ever NARROW the workspace role.\n-- principal: 'role:viewer' | 'group:<uuid>' | 'user:<uuid>'\nCREATE TABLE table_acl (\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  principal text NOT NULL,\n  access text NOT NULL CHECK (access IN ('none', 'read')),\n  PRIMARY KEY (table_id, principal)\n);\nCREATE TABLE column_acl (\n  column_id text NOT NULL REFERENCES columns(id) ON DELETE CASCADE,\n  principal text NOT NULL,\n  access text NOT NULL CHECK (access IN ('none', 'read')),\n  PRIMARY KEY (column_id, principal)\n);\n\n-- Views are preferences (filters, sort, columns). Level 3: a view may be restricted to\n-- principals, but it never grants access to a column the column ACL denies.\nCREATE TABLE views (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  name text NOT NULL,\n  owner_id uuid REFERENCES users(id) ON DELETE CASCADE, -- NULL = shared with the table\n  config jsonb NOT NULL DEFAULT '{}',\n  version int NOT NULL DEFAULT 1,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX views_table ON views (table_id);\n\nCREATE TABLE share_links (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  token_hash text NOT NULL UNIQUE,\n  view_id uuid NOT NULL REFERENCES views(id) ON DELETE CASCADE,\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  columns text[] NOT NULL,              -- explicit allowlist frozen at creation\n  created_by uuid NOT NULL REFERENCES users(id),\n  created_at timestamptz NOT NULL DEFAULT now(),\n  expires_at timestamptz NOT NULL,\n  revoked_at timestamptz,\n  last_used_at timestamptz\n);\n\nCREATE TABLE snapshots (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  name text NOT NULL,\n  history_watermark bigint NOT NULL,    -- last cell_history.id included\n  columns jsonb NOT NULL,               -- column definitions at that moment (small)\n  created_by uuid REFERENCES users(id),\n  created_at timestamptz NOT NULL DEFAULT now()\n);\n\nCREATE TABLE audit_log (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  workspace_id uuid NOT NULL,\n  user_id uuid,\n  action text NOT NULL,                 -- column.add, column.type_change, formula.edit, share.create\u2026\n  severity text NOT NULL DEFAULT 'info' CHECK (severity IN ('info', 'structural', 'security')),\n  target_type text NOT NULL,\n  target_id text NOT NULL,\n  detail jsonb NOT NULL DEFAULT '{}',\n  at timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX audit_ws ON audit_log (workspace_id, id DESC);\n\nCREATE TABLE sessions (\n  token_hash text PRIMARY KEY,\n  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  expires_at timestamptz NOT NULL\n);\n";
+
+// src/db/migrations/002_presence_comments.sql
+var presence_comments_default = "-- Presence (who is in a table, which cell), restored-row signal, and cell comments.\nALTER TABLE rows ADD COLUMN restored_at timestamptz;\n\nCREATE UNLOGGED TABLE presence (           -- unlogged: ephemeral, cheap to write every 5 s\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  row_id bigint,\n  column_id text,\n  seen_at timestamptz NOT NULL DEFAULT now(),\n  PRIMARY KEY (table_id, user_id)\n);\n\nCREATE TABLE comments (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  row_id bigint NOT NULL REFERENCES rows(id) ON DELETE CASCADE,\n  column_id text NOT NULL REFERENCES columns(id) ON DELETE CASCADE,\n  user_id uuid NOT NULL REFERENCES users(id),\n  body text NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),\n  mentions uuid[] NOT NULL DEFAULT '{}',\n  resolved_at timestamptz,\n  created_at timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX comments_cell ON comments (row_id, column_id, id);\nCREATE INDEX comments_table ON comments (table_id, id) WHERE resolved_at IS NULL;\n";
+
+// src/db/migrations/003_notifications.sql
+var notifications_default = "-- Mention notifications by email: an outbox the cron job drains (at-least-once, deduplicated).\nALTER TABLE users ADD COLUMN email_mentions boolean NOT NULL DEFAULT true;\n\nCREATE TABLE notifications (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  comment_id bigint NOT NULL REFERENCES comments(id) ON DELETE CASCADE,\n  created_at timestamptz NOT NULL DEFAULT now(),\n  sent_at timestamptz,\n  dropped_reason text,              -- set when it will never be sent (access lost, opted out)\n  attempts int NOT NULL DEFAULT 0,\n  last_error text,\n  UNIQUE (user_id, comment_id)\n);\nCREATE INDEX notifications_pending ON notifications (created_at) WHERE sent_at IS NULL AND dropped_reason IS NULL;\n";
+
+// src/db/migrations/004_forms.sql
+var forms_default = "-- Public forms: a write-only token that can add rows to one table, nothing else.\nCREATE TABLE forms (\n  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  token_hash text NOT NULL UNIQUE,\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  title text NOT NULL CHECK (length(title) BETWEEN 1 AND 120),\n  intro text NOT NULL DEFAULT '' CHECK (length(intro) <= 2000),\n  columns text[] NOT NULL,              -- allowlist, frozen at creation\n  required text[] NOT NULL DEFAULT '{}',\n  created_by uuid NOT NULL REFERENCES users(id),\n  created_at timestamptz NOT NULL DEFAULT now(),\n  expires_at timestamptz NOT NULL,\n  revoked_at timestamptz,\n  submissions int NOT NULL DEFAULT 0,\n  last_submit_at timestamptz\n);\nCREATE TABLE form_submits (                -- for rate limits only; trimmed after a day\n  form_id uuid NOT NULL REFERENCES forms(id) ON DELETE CASCADE,\n  ip_hash text NOT NULL,\n  at timestamptz NOT NULL DEFAULT now()\n);\nCREATE INDEX form_submits_recent ON form_submits (form_id, at);\n";
+
+// src/db/migrations/005_recalc_jobs.sql
+var recalc_jobs_default = "-- Durable whole-table recalculation (stretch 8): if the tab that started it closes, the cron\n-- finishes it. At most one open job per table; a newer formula change restarts it.\nCREATE TABLE recalc_jobs (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  table_id uuid NOT NULL REFERENCES tables(id) ON DELETE CASCADE,\n  reason text NOT NULL,\n  cursor bigint NOT NULL DEFAULT 0,          -- last row id recalculated\n  rows_done int NOT NULL DEFAULT 0,\n  created_at timestamptz NOT NULL DEFAULT now(),\n  restarted_at timestamptz,\n  finished_at timestamptz\n);\nCREATE UNIQUE INDEX recalc_jobs_open ON recalc_jobs (table_id) WHERE finished_at IS NULL;\n";
+
+// deploy/vercel-entry.js
+var setup = setupHandler([
+  ["001_init.sql", init_default],
+  ["002_presence_comments.sql", presence_comments_default],
+  ["003_notifications.sql", notifications_default],
+  ["004_forms.sql", forms_default],
+  ["005_recalc_jobs.sql", recalc_jobs_default]
+]);
+function handler(req, res) {
+  return req.url.startsWith("/api/setup") ? setup(req, res) : app_default(req, res);
+}
 export {
-  allowedOrigin,
-  app,
-  app_default as default
+  handler as default
 };
